@@ -1,0 +1,157 @@
+Средней сложности:
+1. Вычислить квадраты чисел 1–10 с map
+
+def squares_with_map():
+    numbers = range(1, 11)
+    squares = list(map(lambda x: x ** 2, numbers))
+    return squares
+
+if __name__ == "__main__":
+    result = squares_with_map()
+    print("Квадраты чисел 1-10:", result)
+
+6. Создать генератор простых чисел.
+
+def prime_generator():
+   
+    def is_prime(n):
+        if n < 2:
+            return False
+        if n == 2:
+            return True
+        if n % 2 == 0:
+            return False
+        for i in range(3, int(n ** 0.5) + 1, 2):
+            if n % i == 0:
+                return False
+        return True
+    
+    yield 2  
+    num = 3
+    while True:
+        if is_prime(num):
+            yield num
+        num += 2
+
+
+if __name__ == "__main__":
+    try:
+        n = int(input("Сколько простых чисел вывести? "))
+        
+        print(f"Первые {n} простых чисел:")
+        primes = prime_generator()
+        for i in range(n):
+            print(next(primes), end=" ")
+        print()
+        
+    except ValueError:
+        print("Ошибка: введите целое число")
+
+9. Генератор случайных чисел в диапазоне. 
+
+import random
+
+def random_number_generator(min_val, max_val, count):
+   
+    for _ in range(count):
+        yield random.randint(min_val, max_val)
+
+if __name__ == "__main__":
+    try:
+        print("Генератор случайных целых чисел")
+        
+        min_val = int(input("Минимальное значение: "))
+        max_val = int(input("Максимальное значение: "))
+        count = int(input("Количество чисел: "))
+        
+        if min_val > max_val:
+            print("Ошибка: минимальное значение не может быть больше максимального")
+            exit()
+        
+        print(f"\n{count} случайных чисел от {min_val} до {max_val}:")
+        rand_gen = random_number_generator(min_val, max_val, count)
+        for i, num in enumerate(rand_gen, 1):
+            print(f"{i}. {num}")
+            
+    except ValueError:
+        print("Ошибка: введите целые числа")
+
+Повышенной сложности:
+2. Реализовать мемоизацию функции через декоратор.
+
+def memoize(func):
+    cache = {}
+    
+    def wrapper(n):
+        if n in cache:
+            return cache[n]
+        result = func(n)
+        cache[n] = result
+        return result
+    
+    return wrapper
+
+@memoize
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n-1) + fibonacci(n-2)
+
+print(fibonacci(10))  
+print(fibonacci(10))
+
+9. Реализовать pipeline обработки данных
+
+from typing import List, Callable, Any
+
+class DataPipeline:
+    def __init__(self):
+        self.processors: List[Callable] = []
+    
+    def add_processor(self, processor: Callable) -> 'DataPipeline':
+        self.processors.append(processor)
+        return self
+    
+    def process(self, data: Any) -> Any:
+        result = data
+        for processor in self.processors:
+            result = processor(result)
+        return result
+
+def filter_even_numbers(data):
+    return [x for x in data if x % 2 == 0]
+
+def square_numbers(data):
+    return [x ** 2 for x in data]
+
+def filter_greater_than_10(data):
+    return [x for x in data if x > 10]
+
+def calculate_sum(data):
+    return sum(data)
+
+if __name__ == "__main__":
+    numbers = list(map(int, input("Введите числа через пробел: ").split()))
+    
+    pipeline = (DataPipeline()
+                .add_processor(filter_even_numbers)
+                .add_processor(square_numbers)
+                .add_processor(filter_greater_than_10)
+                .add_processor(calculate_sum))
+    
+    result = pipeline.process(numbers)
+    
+    print(f"Финальный результат: {result}")
+    
+    print("\nПошаговая обработка:")
+    step1 = filter_even_numbers(numbers)
+    print(f"После фильтрации четных: {step1}")
+    
+    step2 = square_numbers(step1)
+    print(f"После возведения в квадрат: {step2}")
+    
+    step3 = filter_greater_than_10(step2)
+    print(f"После фильтрации >10: {step3}")
+    
+    step4 = calculate_sum(step3)
+    print(f"После суммирования: {step4}")
